@@ -1,4 +1,4 @@
-using Magazzino.Business.Repositories;
+using Magazzino.Data.Repositories;
 using Magazzino.Data.Entities;
 using Magazzino.Shared.DTOs;
 

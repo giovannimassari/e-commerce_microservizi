@@ -1,10 +1,9 @@
 using System.Text.Json;
 using Approvvigionamento.Business.Kafka;
-using Approvvigionamento.Repository;
-using Approvvigionamento.Repository.Entities;
+using Approvvigionamento.Data.Entities;
+using Approvvigionamento.Data.Repositories;
 using Approvvigionamento.Shared.DTOs;
 using EventBus.Contracts.Events;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Utility.Kafka.Abstractions.Clients;
@@ -12,7 +11,8 @@ using Utility.Kafka.Abstractions.Clients;
 namespace Approvvigionamento.Business.Services;
 
 public class FornituraService(
-    ApprovvigionamentoDbContext context,
+    IRichiestaRifornimentoRepository richiestaRepository,
+    IFornituraRepository fornituraRepository,
     IProducerClient<string, string> producerClient,
     IOptions<ApprovvigionamentoProducerKafkaTopics> kafkaTopics,
     ILogger<FornituraService> logger) : IFornituraService
@@ -21,10 +21,7 @@ public class FornituraService(
     {
         // Idempotenza: se per il prodotto c'è già una richiesta aperta non ne creo un'altra
         // (Kafka può riconsegnare lo stesso messaggio, e il Magazzino può segnalare più volte lo stesso prodotto).
-        var esisteAperta = await context.Richieste
-            .AnyAsync(r => r.ProductId == evento.ProductId && r.Stato == StatoRichiesta.Aperta, cancellationToken);
-
-        if (esisteAperta)
+        if (await richiestaRepository.EsisteAperteAsync(evento.ProductId, cancellationToken))
         {
             logger.LogInformation("Richiesta già aperta per il prodotto {productId}, ignoro l'evento.", evento.ProductId);
             return;
@@ -38,8 +35,8 @@ public class FornituraService(
             QuantitaRichiesta = Math.Max(evento.Soglia * 2 - evento.QuantitaDisponibile, 1)
         };
 
-        context.Richieste.Add(richiesta);
-        await context.SaveChangesAsync(cancellationToken);
+        await richiestaRepository.AggiungiAsync(richiesta, cancellationToken);
+        await richiestaRepository.SalvaModificheAsync(cancellationToken);
 
         logger.LogInformation("Creata richiesta di rifornimento {id} per il prodotto {productId}: {qta} pezzi.",
             richiesta.Id, richiesta.ProductId, richiesta.QuantitaRichiesta);
@@ -47,18 +44,15 @@ public class FornituraService(
 
     public async Task<List<RichiestaRifornimentoDto>> GetRichiesteAsync(string? stato, CancellationToken cancellationToken = default)
     {
-        var query = context.Richieste.AsNoTracking().AsQueryable();
+        StatoRichiesta? statoParsed = Enum.TryParse<StatoRichiesta>(stato, true, out var s) ? s : null;
 
-        if (!string.IsNullOrWhiteSpace(stato) && Enum.TryParse<StatoRichiesta>(stato, true, out var statoParsed))
-            query = query.Where(r => r.Stato == statoParsed);
-
-        var richieste = await query.OrderByDescending(r => r.DataRichiesta).ToListAsync(cancellationToken);
+        var richieste = await richiestaRepository.GetListAsync(statoParsed, cancellationToken);
         return richieste.Select(MappaRichiesta).ToList();
     }
 
     public async Task<RichiestaRifornimentoDto?> GetRichiestaAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var richiesta = await context.Richieste.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+        var richiesta = await richiestaRepository.GetByIdAsync(id, cancellationToken);
         return richiesta is null ? null : MappaRichiesta(richiesta);
     }
 
@@ -67,7 +61,7 @@ public class FornituraService(
         if (request.QuantitaFornita <= 0)
             throw new ArgumentOutOfRangeException(nameof(request), "La quantità fornita deve essere maggiore di zero.");
 
-        var richiesta = await context.Richieste.FirstOrDefaultAsync(r => r.Id == richiestaId, cancellationToken)
+        var richiesta = await richiestaRepository.GetByIdAsync(richiestaId, cancellationToken)
             ?? throw new KeyNotFoundException($"Richiesta di rifornimento {richiestaId} non trovata.");
 
         if (richiesta.Stato != StatoRichiesta.Aperta)
@@ -84,8 +78,9 @@ public class FornituraService(
         richiesta.Stato = StatoRichiesta.Completata;
         richiesta.DataCompletamento = DateTime.UtcNow;
 
-        context.Forniture.Add(fornitura);
-        await context.SaveChangesAsync(cancellationToken);
+        // Un solo salvataggio: richiesta e fornitura condividono lo stesso contesto, quindi sono atomiche
+        await fornituraRepository.AggiungiAsync(fornitura, cancellationToken);
+        await richiestaRepository.SalvaModificheAsync(cancellationToken);
 
         await PubblicaRiassortimentoCompletatoAsync(richiesta, fornitura, cancellationToken);
 
@@ -94,9 +89,7 @@ public class FornituraService(
 
     public async Task<List<FornituraDto>> GetFornitureAsync(CancellationToken cancellationToken = default)
     {
-        var forniture = await context.Forniture.AsNoTracking()
-            .OrderByDescending(f => f.DataFornitura)
-            .ToListAsync(cancellationToken);
+        var forniture = await fornituraRepository.GetAllAsync(cancellationToken);
         return forniture.Select(MappaFornitura).ToList();
     }
 

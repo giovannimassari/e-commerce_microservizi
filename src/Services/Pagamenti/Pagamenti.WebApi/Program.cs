@@ -2,7 +2,9 @@ using Common.Auth;
 using Microsoft.EntityFrameworkCore;
 using Pagamenti.Business.Kafka;
 using Pagamenti.Business.Services;
-using Pagamenti.Repository;
+using Pagamenti.Data.Context;
+using Pagamenti.Data.Repositories;
+using Pagamenti.Repository.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +19,8 @@ builder.Services.AddKafkaProducerService<PagamentiProducerKafkaTopics, Pagamenti
 builder.Services.AddDbContext<PagamentiDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("PagamentiDb")));
 
-// Service
+// Repository e Service
+builder.Services.AddScoped<IPagamentoRepository, PagamentoRepository>();
 builder.Services.AddScoped<IPagamentoService, PagamentoService>();
 
 // Autenticazione JWT (stesso segreto/issuer/audience di Utenti)

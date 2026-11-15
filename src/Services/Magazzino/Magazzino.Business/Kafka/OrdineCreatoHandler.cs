@@ -1,6 +1,6 @@
 using System.Text.Json;
 using EventBus.Contracts.Events;
-using Magazzino.Business.Repositories;
+using Magazzino.Data.Repositories;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using Ordini.Business.Domain;
-using Ordini.Business.Interfaces;
+using Ordini.Data.Context;
+using Ordini.Data.Entities;
+using Ordini.Data.Repositories;
 
 namespace Ordini.Repository.Repositories;
 

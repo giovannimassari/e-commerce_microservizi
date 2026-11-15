@@ -1,4 +1,4 @@
-using Magazzino.Business.Repositories;
+using Magazzino.Data.Repositories;
 using Magazzino.Data.Context;
 using Magazzino.Data.Entities;
 using Microsoft.EntityFrameworkCore;

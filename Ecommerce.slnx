@@ -13,6 +13,7 @@
   <Folder Name="/src/Services/Approvvigionamento/">
     <Project Path="src/Services/Approvvigionamento/Approvvigionamento.Business/Approvvigionamento.Business.csproj" />
     <Project Path="src/Services/Approvvigionamento/Approvvigionamento.ClientHttp/Approvvigionamento.ClientHttp.csproj" />
+    <Project Path="src/Services/Approvvigionamento/Approvvigionamento.Data/Approvvigionamento.Data.csproj" />
     <Project Path="src/Services/Approvvigionamento/Approvvigionamento.Repository/Approvvigionamento.Repository.csproj" />
     <Project Path="src/Services/Approvvigionamento/Approvvigionamento.Shared/Approvvigionamento.Shared.csproj" />
     <Project Path="src/Services/Approvvigionamento/Approvvigionamento.WebApi/Approvvigionamento.WebApi.csproj" />
@@ -28,6 +29,7 @@
   <Folder Name="/src/Services/Ordini/">
     <Project Path="src/Services/Ordini/Ordini.Business/Ordini.Business.csproj" />
     <Project Path="src/Services/Ordini/Ordini.ClientHttp/Ordini.ClientHttp.csproj" />
+    <Project Path="src/Services/Ordini/Ordini.Data/Ordini.Data.csproj" />
     <Project Path="src/Services/Ordini/Ordini.Repository/Ordini.Repository.csproj" />
     <Project Path="src/Services/Ordini/Ordini.Shared/Ordini.Shared.csproj" />
     <Project Path="src/Services/Ordini/Ordini.WebApi/Ordini.WebApi.csproj" />
@@ -35,6 +37,7 @@
   <Folder Name="/src/Services/Pagamenti/">
     <Project Path="src/Services/Pagamenti/Pagamenti.Business/Pagamenti.Business.csproj" />
     <Project Path="src/Services/Pagamenti/Pagamenti.ClientHttp/Pagamenti.ClientHttp.csproj" />
+    <Project Path="src/Services/Pagamenti/Pagamenti.Data/Pagamenti.Data.csproj" />
     <Project Path="src/Services/Pagamenti/Pagamenti.Repository/Pagamenti.Repository.csproj" />
     <Project Path="src/Services/Pagamenti/Pagamenti.Shared/Pagamenti.Shared.csproj" />
     <Project Path="src/Services/Pagamenti/Pagamenti.WebApi/Pagamenti.WebApi.csproj" />

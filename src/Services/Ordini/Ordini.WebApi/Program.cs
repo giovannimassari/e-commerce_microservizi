@@ -1,7 +1,8 @@
 using Common.Auth;
 using Ordini.Business.Kafka;
 
-using Ordini.Repository;
+using Ordini.Data.Context;
+using Ordini.Data.Repositories;
 using Ordini.Business.Services;
 using Ordini.Business.Interfaces;
 using Microsoft.EntityFrameworkCore;

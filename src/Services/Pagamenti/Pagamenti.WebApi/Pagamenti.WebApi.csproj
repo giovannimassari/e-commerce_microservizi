@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\Common.Auth\Common.Auth.csproj" />
     <ProjectReference Include="..\Pagamenti.Business\Pagamenti.Business.csproj" />
+    <ProjectReference Include="..\Pagamenti.Data\Pagamenti.Data.csproj" />
     <ProjectReference Include="..\Pagamenti.Repository\Pagamenti.Repository.csproj" />
     <ProjectReference Include="..\Pagamenti.Shared\Pagamenti.Shared.csproj" />
   </ItemGroup>

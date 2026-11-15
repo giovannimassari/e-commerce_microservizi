@@ -1,7 +1,9 @@
 using Common.Auth;
 using Approvvigionamento.Business.Kafka;
 using Approvvigionamento.Business.Services;
-using Approvvigionamento.Repository;
+using Approvvigionamento.Data.Context;
+using Approvvigionamento.Data.Repositories;
+using Approvvigionamento.Repository.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,7 +19,9 @@ builder.Services.AddKafkaProducerService<ApprovvigionamentoProducerKafkaTopics, 
 builder.Services.AddDbContext<ApprovvigionamentoDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("ApprovvigionamentoDb")));
 
-// Service
+// Repository e Service
+builder.Services.AddScoped<IRichiestaRifornimentoRepository, RichiestaRifornimentoRepository>();
+builder.Services.AddScoped<IFornituraRepository, FornituraRepository>();
 builder.Services.AddScoped<IFornituraService, FornituraService>();
 
 // Autenticazione JWT (stesso segreto/issuer/audience di Utenti)

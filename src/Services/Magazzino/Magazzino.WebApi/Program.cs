@@ -1,6 +1,6 @@
 using Common.Auth;
 using Magazzino.Business.Kafka;
-using Magazzino.Business.Repositories;
+using Magazzino.Data.Repositories;
 using Magazzino.Business.Services;
 using Magazzino.Data.Context;
 using Magazzino.Repository.Repositories;
