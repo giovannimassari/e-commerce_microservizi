@@ -1,6 +1,7 @@
 using Common.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Ordini.Business.Exceptions;
 using Ordini.Business.Interfaces;
 
 namespace Ordini.WebApi.Controllers;
@@ -24,7 +25,20 @@ public class OrdiniController(IOrdineService ordineService) : ControllerBase
         // Un Admin può invece creare un ordine per conto di un altro cliente.
         var richiesta = User.IsAdmin() ? request : request with { CustomerId = utenteId.Value };
 
-        Guid ordineId = await ordineService.CreaOrdineAsync(richiesta, cancellationToken);
+        Guid ordineId;
+
+        try
+        {
+            ordineId = await ordineService.CreaOrdineAsync(richiesta, cancellationToken);
+        }
+        catch (DisponibilitaInsufficienteException ex)
+        {
+            return Conflict(new { message = ex.Message, prodotti = ex.Prodotti });
+        }
+        catch (ServizioNonRaggiungibileException ex)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, new { message = ex.Message });
+        }
 
         return CreatedAtAction(nameof(GetById), new { id = ordineId }, new { id = ordineId });
     }

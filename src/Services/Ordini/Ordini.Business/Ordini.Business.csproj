@@ -13,6 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\BuildingBlocks\EventBus.Contracts\EventBus.Contracts.csproj" />
     <ProjectReference Include="..\Ordini.Repository\Ordini.Repository.csproj" />
+    <ProjectReference Include="..\..\Magazzino\Magazzino.ClientHttp\Magazzino.ClientHttp.csproj" />
   </ItemGroup>
 
 </Project>

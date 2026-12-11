@@ -1,4 +1,5 @@
 using Common.Auth;
+using Magazzino.ClientHttp;
 using Ordini.Business.Kafka;
 
 using Ordini.Data.Context;
@@ -21,6 +22,14 @@ builder.Services.AddDbContext<OrdiniDbContext>(options =>
 
 builder.Services.AddScoped<IOrdineRepository, OrdineRepository>();
 builder.Services.AddScoped<IOrdineService, OrdineService>();
+
+// Chiamate dirette (HTTP) a Magazzino, con inoltro del token della richiesta corrente.
+var magazzinoUrl = builder.Configuration["Servizi:Magazzino:BaseUrl"]
+    ?? throw new InvalidOperationException("Configurazione mancante: Servizi:Magazzino:BaseUrl.");
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddTransient<InoltraAuthorizationHandler>();
+builder.Services.AddMagazzinoClient(magazzinoUrl)
+    .AddHttpMessageHandler<InoltraAuthorizationHandler>();
 
 builder.Services.AddControllers();
 

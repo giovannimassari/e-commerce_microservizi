@@ -10,6 +10,8 @@ WORKDIR /src
 COPY nuget.config ./
 COPY src/BuildingBlocks/ src/BuildingBlocks/
 COPY src/Services/Ordini/ src/Services/Ordini/
+COPY src/Services/Magazzino/Magazzino.ClientHttp/ src/Services/Magazzino/Magazzino.ClientHttp/
+COPY src/Services/Magazzino/Magazzino.Shared/ src/Services/Magazzino/Magazzino.Shared/
 
 RUN dotnet restore src/Services/Ordini/Ordini.WebApi/Ordini.WebApi.csproj
 RUN dotnet publish src/Services/Ordini/Ordini.WebApi/Ordini.WebApi.csproj \

@@ -5,6 +5,7 @@
     <ProjectReference Include="..\Ordini.Data\Ordini.Data.csproj" />
     <ProjectReference Include="..\Ordini.Repository\Ordini.Repository.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Common.Auth\Common.Auth.csproj" />
+    <ProjectReference Include="..\..\Magazzino\Magazzino.ClientHttp\Magazzino.ClientHttp.csproj" />
   </ItemGroup>
 
   <ItemGroup>

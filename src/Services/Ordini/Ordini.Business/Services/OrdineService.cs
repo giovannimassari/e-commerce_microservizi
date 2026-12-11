@@ -1,9 +1,12 @@
 using System.Text.Json;
 using EventBus.Contracts.Events;
+using Magazzino.ClientHttp;
+using Magazzino.Shared.DTOs;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Ordini.Data.Entities;
 using Ordini.Data.Repositories;
+using Ordini.Business.Exceptions;
 using Ordini.Business.Interfaces;
 using Ordini.Business.Kafka;
 using Utility.Kafka.Abstractions.Clients;
@@ -12,12 +15,15 @@ namespace Ordini.Business.Services;
 
 public class OrdineService(
     IOrdineRepository ordineRepository,
+    IMagazzinoClient magazzinoClient,
     IProducerClient<string, string> producerClient,
     IOptions<OrdiniKafkaTopics> kafkaTopics,
     ILogger<OrdineService> logger) : IOrdineService
 {
     public async Task<Guid> CreaOrdineAsync(CreaOrdineRequest request, CancellationToken cancellationToken = default)
     {
+        await VerificaDisponibilitaAsync(request.Items, cancellationToken);
+
         var items = request.Items
             .Select(i => new OrdineItem(i.ProductId, i.Quantity, i.UnitPrice))
             .ToList();
@@ -96,6 +102,43 @@ public class OrdineService(
         {
             logger.LogError(ex, "Ordine {ordineId} annullato ma OrdineAnnullatoEvent non pubblicato: lo stock non è stato rilasciato.", ordineId);
         }
+    }
+
+    // Rifiuto rapido: chiede a Magazzino se c'è disponibilità prima di accettare l'ordine.
+    // Non è una prenotazione: la riserva vera avviene in Magazzino quando consuma OrdineCreato,
+    // quindi un altro ordine può comunque consumare la scorta nel frattempo.
+    private async Task VerificaDisponibilitaAsync(IEnumerable<CreaOrdineItemRequest> items, CancellationToken cancellationToken)
+    {
+        // Lo stesso prodotto può comparire in più righe: si confronta il totale richiesto.
+        var richieste = items
+            .GroupBy(i => i.ProductId)
+            .Select(g => (ProductId: g.Key, Quantita: g.Sum(i => i.Quantity)));
+
+        var nonDisponibili = new List<ProdottoNonDisponibile>();
+
+        foreach (var (productId, quantita) in richieste)
+        {
+            StockDto? stock;
+
+            try
+            {
+                stock = await magazzinoClient.GetStockAsync(productId, cancellationToken);
+            }
+            catch (Exception ex) when (ex is HttpRequestException
+                                       || (ex is TaskCanceledException && !cancellationToken.IsCancellationRequested))
+            {
+                logger.LogError(ex, "Impossibile verificare la disponibilità del prodotto {productId} in Magazzino.", productId);
+                throw new ServizioNonRaggiungibileException("Magazzino", ex);
+            }
+
+            int disponibile = stock?.QuantitaDisponibile ?? 0;
+
+            if (disponibile < quantita)
+                nonDisponibili.Add(new ProdottoNonDisponibile(productId, quantita, disponibile));
+        }
+
+        if (nonDisponibili.Count > 0)
+            throw new DisponibilitaInsufficienteException(nonDisponibili);
     }
 
     private async Task PubblicaOrdineCreatoAsync(Ordine ordine, CancellationToken cancellationToken)

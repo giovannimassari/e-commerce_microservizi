@@ -125,11 +125,14 @@ services:
       JwtSettings__Audience: "Ecommerce"
       Kafka__ConsumerClient__BootstrapServers: "kafka:29092"
       Kafka__ConsumerClient__GroupId: "ordini-consumer-group"
+      Servizi__Magazzino__BaseUrl: "http://magazzino-webapi:8080"
     depends_on:
       postgres:
         condition: service_healthy
       kafka:
         condition: service_healthy
+      magazzino-webapi:
+        condition: service_started
 
   approvvigionamento-webapi:
     build:
